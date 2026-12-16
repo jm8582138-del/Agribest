@@ -1,0 +1,30 @@
+# Configuración para publicar el backend de AgriBest en Render (plan gratis).
+# En Render: New > Blueprint > elige este repositorio. Te pedirá los valores marcados con sync: false.
+services:
+  - type: web
+    name: agribest-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npx prisma migrate deploy && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: OLLAMA_URL
+        sync: false
+      - key: OLLAMA_MODEL
+        value: llama3.2:3b
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ODOO_URL
+        sync: false
+      - key: ODOO_API_KEY
+        sync: false

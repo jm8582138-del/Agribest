@@ -1,0 +1,186 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String     @unique
+  password  String
+  role      String
+  createdAt DateTime   @default(now())
+
+  producers Producer[]
+}
+
+model Producer {
+  id            Int       @id @default(autoincrement())
+  name          String
+  phone         String?
+  email         String?
+  createdAt     DateTime  @default(now())
+
+  // Identificador del contacto correspondiente en Odoo
+  odooPartnerId Int?      @unique
+
+  userId        Int?
+  user          User?     @relation(fields: [userId], references: [id])
+
+  parcels       Parcel[]
+}
+
+model Parcel {
+  id              Int             @id @default(autoincrement())
+  name            String
+  area            Float?
+  irrigationType  String?
+  soilType        String?
+  location        String?
+    // Coordenadas de la parcela para el mapa del Panel
+  latitude        Float?
+  longitude       Float?
+  createdAt       DateTime        @default(now())
+
+  producerId      Int
+  producer        Producer        @relation(fields: [producerId], references: [id])
+
+  plantings       Planting[]
+  evidences       FieldEvidence[]
+  diagnoses       Diagnosis[]
+  recommendations Recommendation[]
+  applications    Application[]
+  alerts          Alert[]
+}
+
+model Planting {
+  id                Int             @id @default(autoincrement())
+  crop              String
+  variety           String?
+  plantingDate      DateTime?
+  phenologicalStage String?
+  createdAt         DateTime        @default(now())
+
+  parcelId          Int
+  parcel            Parcel          @relation(fields: [parcelId], references: [id])
+
+  evidences         FieldEvidence[]
+  diagnoses         Diagnosis[]
+  recommendations   Recommendation[]
+  applications      Application[]
+}
+
+model FieldEvidence {
+  id          Int       @id @default(autoincrement())
+  mediaType   String
+  fileUrl     String
+  description String?
+  capturedAt  DateTime?
+  latitude    Float?
+  longitude   Float?
+  createdAt   DateTime  @default(now())
+
+  parcelId    Int
+  parcel      Parcel    @relation(fields: [parcelId], references: [id])
+
+  plantingId  Int?
+  planting    Planting? @relation(fields: [plantingId], references: [id])
+}
+
+model Diagnosis {
+  id                    Int             @id @default(autoincrement())
+  problemDescription    String
+  possibleCauses        String?
+  differentialDiagnosis String?
+  missingInformation    String?
+  confidence            Float?
+  requiresVisit         Boolean         @default(false)
+  requiresLabAnalysis   Boolean         @default(false)
+  status                String          @default("pending")
+  // Prioridad que asigna el agrónomo: Baja, Media o Alta
+  severity              String          @default("Media")
+  createdAt             DateTime        @default(now())
+
+  parcelId              Int
+  parcel                Parcel          @relation(fields: [parcelId], references: [id])
+
+  plantingId            Int?
+  planting              Planting?       @relation(fields: [plantingId], references: [id])
+
+  recommendations       Recommendation[]
+}
+
+model Recommendation {
+  id                Int       @id @default(autoincrement())
+  objective         String?
+  product           String?
+  technology        String?
+  dose              String?
+  timing            String?
+  applicationMethod String?
+  waterVolume       String?
+  weatherConditions String?
+  precautions       String?
+  expectedResult    String?
+  evaluationDate    DateTime?
+  confidence        Float?
+  type              String?
+  status            String    @default("pending")
+  createdAt         DateTime  @default(now())
+
+  parcelId          Int
+  parcel            Parcel    @relation(fields: [parcelId], references: [id])
+
+  plantingId        Int?
+  planting          Planting? @relation(fields: [plantingId], references: [id])
+
+  diagnosisId       Int?
+  diagnosis         Diagnosis? @relation(fields: [diagnosisId], references: [id])
+
+  applications      Application[]
+}
+
+model Application {
+  id                Int             @id @default(autoincrement())
+  applicationDate   DateTime
+  product           String?
+  dose              String?
+  lot               String?
+  volume            String?
+  method            String?
+  weatherConditions String?
+  notes             String?
+  completed         Boolean         @default(false)
+  latitude          Float?
+  longitude         Float?
+  createdAt         DateTime        @default(now())
+
+  parcelId          Int
+  parcel            Parcel          @relation(fields: [parcelId], references: [id])
+
+  plantingId        Int?
+  planting          Planting?       @relation(fields: [plantingId], references: [id])
+
+  recommendationId  Int?
+  recommendation    Recommendation? @relation(fields: [recommendationId], references: [id])
+}
+
+model Alert {
+  id          Int       @id @default(autoincrement())
+  type        String
+  title       String
+  description String
+  severity    String
+  action      String?
+  status      String    @default("pending")
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  parcelId    Int
+  parcel      Parcel    @relation(fields: [parcelId], references: [id])
+}

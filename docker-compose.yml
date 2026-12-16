@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: agribest-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: agribest_user
+      POSTGRES_PASSWORD: agribest_dev_pass
+      POSTGRES_DB: agribest_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - agribest_pgdata:/var/lib/postgresql/data
+
+volumes:
+  agribest_pgdata:
